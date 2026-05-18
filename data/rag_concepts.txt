@@ -1,0 +1,47 @@
+Retrieval-Augmented Generation (RAG): Core Concepts
+
+What is RAG?
+Retrieval-Augmented Generation (RAG) is a technique that enhances large language model (LLM) responses by supplying relevant external context at inference time. Instead of relying solely on the knowledge baked into the model's weights during training, RAG fetches up-to-date or domain-specific documents and includes them in the prompt.
+
+The basic RAG pipeline has three stages:
+1. Indexing: Documents are split into chunks, embedded into vectors, and stored in a vector database.
+2. Retrieval: At query time, the user's question is embedded and the most similar document chunks are retrieved.
+3. Generation: The retrieved chunks are included as context in the LLM prompt, which then generates a grounded answer.
+
+Chunking Strategies
+How documents are split into chunks significantly affects retrieval quality. Common strategies include:
+- Fixed-size chunking: Split by character count, simple but can cut sentences mid-thought.
+- Sentence-based chunking: Split on sentence boundaries for more coherent chunks.
+- Sliding window: Overlapping chunks so context from one chunk bleeds into the next, reducing boundary effects.
+- Semantic chunking: Use embedding similarity to split at natural topic boundaries.
+
+A chunk size of 200-500 words with 10-20% overlap is a common starting point for most use cases.
+
+Embeddings
+Embeddings are dense vector representations of text that capture semantic meaning. Similar texts have vectors that are close together in the embedding space. Popular embedding models include:
+- all-MiniLM-L6-v2: 384 dimensions, fast, works well for English text.
+- all-mpnet-base-v2: 768 dimensions, higher quality but slower.
+- OpenAI text-embedding-3-small: 1536 dimensions, strong general-purpose model.
+
+Similarity Search
+Retrieving the most relevant chunks is done by finding vectors nearest to the query vector. The two main approaches are:
+- Exact search (brute force): Compare the query against every vector. Accurate but O(n) time.
+- Approximate Nearest Neighbor (ANN): Uses index structures like HNSW to find near-exact results in O(log n) time.
+
+HNSW (Hierarchical Navigable Small World) is the most widely used ANN algorithm. It builds a multi-layer graph where each layer is a subset of the full dataset, enabling fast traversal.
+
+Cosine similarity is the most common distance metric for text embeddings because it measures the angle between vectors, ignoring magnitude.
+
+Prompt Caching
+When the same context (retrieved documents) is sent to the LLM in multiple requests, prompt caching can dramatically reduce cost and latency. Anthropic's Claude API supports prompt caching with cache_control markers on message blocks. The cached content is stored server-side for 5 minutes and reused for subsequent requests.
+
+Hybrid Search
+Pure vector search can miss exact keyword matches. Hybrid search combines vector similarity with keyword (BM25) scoring to improve recall. DuckDB supports both full-text search extensions and VSS, making hybrid search possible within a single database.
+
+Evaluation
+RAG systems are evaluated on:
+- Retrieval precision: Are the retrieved chunks actually relevant?
+- Answer faithfulness: Does the answer stay within what the context supports?
+- Answer relevance: Does the answer address the question?
+
+Tools like RAGAS provide automated evaluation metrics for RAG pipelines.

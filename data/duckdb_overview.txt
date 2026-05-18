@@ -1,0 +1,38 @@
+DuckDB: An Embedded Analytical Database
+
+DuckDB is an in-process SQL OLAP database management system. Unlike traditional databases that run as separate server processes, DuckDB runs entirely within the host application, similar to SQLite but optimized for analytical (OLAP) workloads rather than transactional (OLTP) ones.
+
+Key Features
+DuckDB offers columnar storage, which is ideal for analytical queries that scan large amounts of data across a few columns. It supports vectorized execution, processing data in batches rather than row by row, leading to significant performance improvements on modern CPUs.
+
+DuckDB supports a rich SQL dialect including window functions, complex joins, CTEs (Common Table Expressions), and many aggregate functions. It can read from and write to Parquet, CSV, JSON, and Arrow formats natively.
+
+The Vector Similarity Search (VSS) Extension
+DuckDB's VSS extension adds support for Approximate Nearest Neighbor (ANN) search using the HNSW (Hierarchical Navigable Small World) algorithm. This makes DuckDB suitable as a vector database for AI and machine learning applications.
+
+To use VSS:
+  INSTALL vss;
+  LOAD vss;
+
+You can store vectors as typed arrays (e.g., FLOAT[384]) and create HNSW indexes:
+  CREATE INDEX ON my_table USING HNSW (embedding) WITH (metric = 'cosine');
+
+Then query using built-in distance functions:
+  SELECT *, array_cosine_similarity(embedding, query_vec) AS score
+  FROM my_table
+  ORDER BY score DESC
+  LIMIT 10;
+
+The supported distance metrics include cosine similarity, L2 (Euclidean) distance, and inner product.
+
+Performance and Use Cases
+DuckDB is particularly well-suited for:
+- Data science and analytics on local files
+- ETL pipelines that process large datasets
+- Embedding and vector search without a separate database server
+- Hybrid search combining SQL filters with vector similarity
+
+Because DuckDB is embedded, there is no network overhead, no connection pooling, and no separate process to manage. This makes it extremely fast for single-machine workloads and easy to deploy.
+
+Persistence
+DuckDB databases can be stored as a single file on disk. Opening DuckDB with a file path creates a persistent database; using ":memory:" creates a transient in-memory database.
